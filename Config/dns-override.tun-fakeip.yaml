@@ -1,0 +1,80 @@
+# ============================================================
+# Nodex / mihomo 通用覆写：DNS 防泄露（TUN / 手机 VPN 模式）
+# 适用：Windows 开虚拟网卡(TUN)，或 Android/iOS Nodex（VPN 接管）。
+# 此模式下无需改系统 DNS：TUN/VPN 的 dns-hijack 会接管全部 DNS 包。
+# 零占位符：可直接粘贴进「订阅 → 更多操作 → 自定义覆写」。
+# 原理：fake-ip + DNS 分流 + respect-rules
+#   - 代理域名返回假 IP，真实域名由节点远端解析，本机零真实查询
+#   - 需要真实 IP 的场景（联网检测/STUN/NTP/游戏）走 fake-ip-filter
+# ============================================================
+dns:
+  enable: true
+  listen: 127.0.0.1:1053
+  use-hosts: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  respect-rules: true
+  prefer-h3: false
+  default-nameserver:
+    - tls://223.5.5.5
+    - tls://119.29.29.29
+  nameserver:
+    - https://dns.google/dns-query
+    - https://cloudflare-dns.com/dns-query
+  nameserver-policy:
+    "geosite:cn":
+      - https://doh.pub/dns-query
+      - https://dns.alidns.com/dns-query
+    "geosite:private":
+      - https://doh.pub/dns-query
+      - https://dns.alidns.com/dns-query
+  proxy-server-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  direct-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  fake-ip-filter:
+    - "*.lan"
+    - "*.localdomain"
+    - "*.example"
+    - "*.invalid"
+    - "*.localhost"
+    - "*.test"
+    - "*.local"
+    - "*.home.arpa"
+    - "time.*.com"
+    - "time.*.gov"
+    - "time.*.edu.cn"
+    - "time.*.apple.com"
+    - "time1.*.com"
+    - "time2.*.com"
+    - "time3.*.com"
+    - "time4.*.com"
+    - "time5.*.com"
+    - "time6.*.com"
+    - "time7.*.com"
+    - "ntp.*.com"
+    - "+.pool.ntp.org"
+    - "localhost.ptlogin2.qq.com"
+    - "localhost.sec.qq.com"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "+.stun.*"
+    - "+.stun.*.*"
+    - "+.stun.*.*.*"
+    - "+.srv.nintendo.net"
+    - "+.stun.playstation.net"
+    - "xbox.*.microsoft.com"
+    - "+.xboxlive.com"
+    - "+.battlenet.com.cn"
+    - "+.wotgame.cn"
+    - "+.wggames.cn"
+    - "+.wowsgame.cn"
+    - "+.wargaming.net"
+    - "proxy.golang.org"
+    - "stun.l.google.com"
+    - "+.stun.syncthing.net"
+    - "WORKGROUP"

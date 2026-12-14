@@ -1,0 +1,200 @@
+# ============================================================
+# Nodex 静态配置覆写（精简版）· 系统代理模式 DNS 闭环
+# 用法：订阅 → 更多操作 → 自定义覆写，整份粘贴（深合并：数组整体替换）。
+# 与脚本版效果接近，但静态配置无法动态识别节点：
+#   - 地区/倍率组用 include-all + filter 正则近似匹配节点名
+#   - 未匹配到节点的地区组为空（服务组内含 自动选择 兜底，不会断流）
+# TUN/手机 VPN 用户：把 dns 段替换为 Config/dns-override.tun-fakeip.yaml 的 dns 段。
+# ============================================================
+dns:
+  enable: true
+  listen: "[::]:53"
+  use-hosts: true
+  ipv6: false
+  enhanced-mode: redir-host
+  respect-rules: true
+  prefer-h3: false
+  default-nameserver:
+    - tls://223.5.5.5
+    - tls://119.29.29.29
+  nameserver:
+    - https://dns.google/dns-query
+    - https://cloudflare-dns.com/dns-query
+  nameserver-policy:
+    "geosite:cn":
+      - https://doh.pub/dns-query
+      - https://dns.alidns.com/dns-query
+    "geosite:private":
+      - https://doh.pub/dns-query
+      - https://dns.alidns.com/dns-query
+  proxy-server-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  direct-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+
+proxy-groups:
+  - name: 手动选择
+    type: select
+    include-all: true
+  - name: 自动选择
+    type: url-test
+    include-all: true
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+  - name: 故障转移
+    type: fallback
+    include-all: true
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+  - name: 🇭🇰 香港
+    type: url-test
+    include-all: true
+    filter: '(?i)香港|Hong ?Kong|HKG|🇭🇰|\bHK\b'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+  - name: 🇯🇵 日本
+    type: url-test
+    include-all: true
+    filter: '(?i)日本|Japan|JPN|东京|大阪|🇯🇵|\bJP\b'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+  - name: 🇸🇬 新加坡
+    type: url-test
+    include-all: true
+    filter: '(?i)新加坡|Singapore|SGP|狮城|🇸🇬|\bSG\b'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+  - name: 🇨🇳 台湾
+    type: url-test
+    include-all: true
+    filter: '(?i)台湾|Taiwan|TWN|台北|高雄|🇹🇼|\bTW\b'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+  - name: 🇺🇸 美国
+    type: url-test
+    include-all: true
+    filter: '(?i)美国|United ?States|USA|洛杉矶|西雅图|纽约|圣何塞|硅谷|🇺🇸|\bUS\b'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+  - name: 低倍率
+    type: url-test
+    include-all: true
+    filter: '(?i)[*x×]0\.[0-9]+|倍率[:：]?0\.[0-9]+'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+  - name: 高倍率
+    type: url-test
+    include-all: true
+    filter: '(?i)[*x×][1-9][0-9]*(\.[0-9]+)?|倍率[:：]?[1-9]'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+  - name: AI
+    type: select
+    proxies: [手动选择, 自动选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇨🇳 台湾, 🇺🇸 美国]
+  - name: YouTube
+    type: select
+    proxies: [手动选择, 自动选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇨🇳 台湾, 🇺🇸 美国]
+  - name: Google
+    type: select
+    proxies: [手动选择, 自动选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇨🇳 台湾, 🇺🇸 美国]
+  - name: Telegram
+    type: select
+    proxies: [手动选择, 自动选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇨🇳 台湾, 🇺🇸 美国]
+  - name: Netflix
+    type: select
+    proxies: [手动选择, 自动选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇨🇳 台湾, 🇺🇸 美国]
+  - name: GitHub
+    type: select
+    proxies: [手动选择, 自动选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇨🇳 台湾, 🇺🇸 美国]
+  - name: Steam
+    type: select
+    proxies: [手动选择, 自动选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇨🇳 台湾, 🇺🇸 美国]
+  - name: FCM
+    type: select
+    proxies: [手动选择, 自动选择, 🇭🇰 香港, 🇯🇵 日本, 🇸🇬 新加坡, 🇨🇳 台湾, 🇺🇸 美国]
+
+rules:
+  - GEOSITE,category-ads-all,REJECT
+  - GEOSITE,private,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR6,fe80::/10,DIRECT,no-resolve
+  - IP-CIDR6,fc00::/7,DIRECT,no-resolve
+  - DOMAIN-SUFFIX,steamcontent.com,DIRECT
+  - DOMAIN-SUFFIX,steamserver.net,DIRECT
+  - DOMAIN-SUFFIX,steamstatic.com,DIRECT
+  - DOMAIN-SUFFIX,steamchina.com,DIRECT
+  - DOMAIN-SUFFIX,windowsupdate.com,DIRECT
+  - DOMAIN-SUFFIX,delivery.mp.microsoft.com,DIRECT
+  - DOMAIN-SUFFIX,msftconnecttest.com,DIRECT
+  - DOMAIN-SUFFIX,msftncsi.com,DIRECT
+  - DOMAIN-SUFFIX,openai.com,AI
+  - DOMAIN-SUFFIX,chatgpt.com,AI
+  - DOMAIN-SUFFIX,oaistatic.com,AI
+  - DOMAIN-SUFFIX,oaiusercontent.com,AI
+  - DOMAIN-SUFFIX,anthropic.com,AI
+  - DOMAIN-SUFFIX,claude.ai,AI
+  - DOMAIN-SUFFIX,claude.com,AI
+  - DOMAIN-SUFFIX,perplexity.ai,AI
+  - DOMAIN-SUFFIX,poe.com,AI
+  - DOMAIN-SUFFIX,cursor.com,AI
+  - DOMAIN-SUFFIX,huggingface.co,AI
+  - DOMAIN-SUFFIX,mistral.ai,AI
+  - DOMAIN,copilot.microsoft.com,AI
+  - DOMAIN-SUFFIX,youtube.com,YouTube
+  - DOMAIN-SUFFIX,youtu.be,YouTube
+  - DOMAIN-SUFFIX,googlevideo.com,YouTube
+  - DOMAIN-SUFFIX,ytimg.com,YouTube
+  - DOMAIN-SUFFIX,youtube-nocookie.com,YouTube
+  - DOMAIN-SUFFIX,google.com,Google
+  - DOMAIN-SUFFIX,googleapis.com,Google
+  - DOMAIN-SUFFIX,gstatic.com,Google
+  - DOMAIN-SUFFIX,googleusercontent.com,Google
+  - DOMAIN-SUFFIX,gvt1.com,Google
+  - DOMAIN-SUFFIX,gvt2.com,Google
+  - DOMAIN-SUFFIX,recaptcha.net,Google
+  - DOMAIN-SUFFIX,telegram.org,Telegram
+  - DOMAIN-SUFFIX,t.me,Telegram
+  - DOMAIN-SUFFIX,telegra.ph,Telegram
+  - DOMAIN-SUFFIX,telegram.me,Telegram
+  - DOMAIN-SUFFIX,tdesktop.com,Telegram
+  - IP-CIDR,91.108.4.0/22,Telegram,no-resolve
+  - IP-CIDR,91.108.8.0/22,Telegram,no-resolve
+  - IP-CIDR,91.108.12.0/22,Telegram,no-resolve
+  - IP-CIDR,91.108.16.0/22,Telegram,no-resolve
+  - IP-CIDR,91.108.20.0/22,Telegram,no-resolve
+  - IP-CIDR,91.108.56.0/22,Telegram,no-resolve
+  - IP-CIDR,149.154.160.0/20,Telegram,no-resolve
+  - IP-CIDR,185.76.151.0/24,Telegram,no-resolve
+  - DOMAIN-SUFFIX,netflix.com,Netflix
+  - DOMAIN-SUFFIX,nflxvideo.net,Netflix
+  - DOMAIN-SUFFIX,nflximg.net,Netflix
+  - DOMAIN-SUFFIX,nflxso.net,Netflix
+  - DOMAIN-SUFFIX,nflxext.com,Netflix
+  - DOMAIN-SUFFIX,github.com,GitHub
+  - DOMAIN-SUFFIX,githubusercontent.com,GitHub
+  - DOMAIN-SUFFIX,githubassets.com,GitHub
+  - DOMAIN-SUFFIX,github.io,GitHub
+  - DOMAIN-SUFFIX,steamcommunity.com,Steam
+  - DOMAIN-SUFFIX,steampowered.com,Steam
+  - DOMAIN-SUFFIX,steamgames.com,Steam
+  - DOMAIN-SUFFIX,steamusercontent.com,Steam
+  - DOMAIN-SUFFIX,mtalk.google.com,FCM
+  - DOMAIN-SUFFIX,mtalk4.google.com,FCM
+  - DOMAIN-SUFFIX,clients.google.com,FCM
+  - GEOSITE,cn,DIRECT
+  - GEOIP,CN,DIRECT
+  - MATCH,手动选择

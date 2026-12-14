@@ -1,0 +1,40 @@
+# ============================================================
+# Nodex / mihomo 通用覆写：DNS 防泄露（系统代理模式，不开 TUN）
+# 适用：Windows 系统代理模式。需配合把系统 DNS 指向 127.0.0.1
+#       （见 README / set-system-dns.ps1），否则浏览器自行本地
+#       解析仍会直达运营商。
+# 零占位符：可直接粘贴进 Nodex「订阅 → 更多操作 → 自定义覆写」。
+# 原理：redir-host + DNS 分流 + respect-rules
+#   - 默认 DNS = 国外加密 DoH；respect-rules 使其连接遵循分流规则
+#     （任何合理的国内直连/国外代理规则集都会把它送进代理）
+#   - geosite:cn = 国内加密 DoH 直连
+#   - 节点域名 / 直连流量 = 国内 DoH，避免循环依赖
+#   - 不用 fake-ip：系统代理下不走代理的软件会拿到假 IP 而断网
+# ============================================================
+dns:
+  enable: true
+  listen: "[::]:53"          # 双栈：127.0.0.1 与 ::1 均应答（供系统 DNS 指向）
+  use-hosts: true
+  ipv6: false                # 不返回 AAAA，浏览器回落 IPv4，避免 IPv6 直连绕过
+  enhanced-mode: redir-host
+  respect-rules: true        # DNS 连接本身遵循分流规则（防泄露的关键）
+  prefer-h3: false
+  default-nameserver:        # 仅用于解析 DoH/DoT 服务器自身域名（IP 直连，无循环）
+    - tls://223.5.5.5
+    - tls://119.29.29.29
+  nameserver:                # 默认：国外加密 DoH（经代理查询，防污染防泄露）
+    - https://dns.google/dns-query
+    - https://cloudflare-dns.com/dns-query
+  nameserver-policy:
+    "geosite:cn":            # 国内域名：国内加密 DoH 直连
+      - https://doh.pub/dns-query
+      - https://dns.alidns.com/dns-query
+    "geosite:private":       # 内网域名：国内 DoH 兜底；如需路由器解析可改为路由器 IP
+      - https://doh.pub/dns-query
+      - https://dns.alidns.com/dns-query
+  proxy-server-nameserver:   # 代理节点域名：只用国内 DNS，避免死循环
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  direct-nameserver:         # 直连流量：国内加密 DoH
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
