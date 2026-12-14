@@ -7,6 +7,8 @@
 > 适用客户端：**Nodex（Windows / Android / iOS）**。其他 mihomo 系客户端（Clash Verge、FlClash、Mihomo Party、Bettbox 等）
 > 请参考 [MyClash](https://github.com/AIsouler/MyClash)（契约不同，脚本不可互换）；本包 `dns:` 段思路可移植。
 
+> 🟢 **第一次用？直接看 [手把手教程 Docs/StepByStep.md](Docs/StepByStep.md)**（Windows 双模式 / Android / iOS / 验证 / 排错，全程约 10 分钟）。
+
 ## 特色功能
 - 🛡️ **无 DNS 泄露**：系统代理模式 = 系统 DNS 指向内核 + redir-host + DNS 分流闭环；TUN/VPN 模式 = fake-ip + dns-hijack
 - 🧩 **服务分流组开关化**：AI / YouTube / Google / Telegram / Netflix / Disney+ / Spotify / TikTok / Twitter / GitHub / Steam / FCM 等 23 组按需启用
