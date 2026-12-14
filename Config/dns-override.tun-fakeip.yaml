@@ -1,6 +1,7 @@
 # ============================================================
 # Nodex / mihomo 通用覆写：DNS 防泄露（TUN / 手机 VPN 模式）
-# 适用：Windows 开虚拟网卡(TUN)，或 Android/iOS Nodex（VPN 接管）。
+# 适用：Windows 开虚拟网卡(TUN)。手机 Android/iOS 请改用 dns-override.mobile.yaml
+#       （手机平台禁止 dns.listen 额外监听）。
 # 此模式下无需改系统 DNS：TUN/VPN 的 dns-hijack 会接管全部 DNS 包。
 # 零占位符：可直接粘贴进「订阅 → 更多操作 → 自定义覆写」。
 # 原理：fake-ip + DNS 分流 + respect-rules

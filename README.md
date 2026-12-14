@@ -23,7 +23,8 @@
 ```
 Script/   nodexScript.js（全量） nodexScriptLite.js（精简）
 Config/   nodexConfig.yaml / nodexConfigLite.yaml（静态覆写）
-          dns-override.system-proxy.yaml / dns-override.tun-fakeip.yaml（仅 DNS 段）
+          dns-override.system-proxy.yaml（桌面系统代理）
+          dns-override.tun-fakeip.yaml（桌面 TUN） / dns-override.mobile.yaml（手机，无 listen）
 Docs/     DNSProcessingFlow.md  NodexContract.md  Mobile.md  FAQ.md
 Test/     run-tests.js（node）  validate_yaml.py（python+pyyaml）
 Icons/    14 个服务组 SVG 图标（可选，group.icon 引用）
@@ -44,7 +45,7 @@ set-system-dns.ps1   可选：系统 DNS 指向内核（含兜底/回滚）
 > 想要静态方案（无脚本）：改粘 `Config/nodexConfig.yaml` 整份（含 dns+组+规则），限制见下。
 
 ## 安装 · 模式 B：Windows TUN / 手机 VPN
-1. 自定义覆写粘贴 `Config/dns-override.tun-fakeip.yaml`；脚本同模式 A 第 2 步。
+1. 自定义覆写粘贴 `Config/dns-override.tun-fakeip.yaml`（桌面 TUN）；手机改粘 `dns-override.mobile.yaml`；脚本同模式 A 第 2 步。
 2. 桌面开"虚拟网卡(TUN)"（首次管理员授权）；手机连接 VPN 即可，**无需改系统 DNS**。详见 [Docs/Mobile.md](Docs/Mobile.md)。
 
 ## 脚本开关（options，布尔；脚本设置里添加同名开关）

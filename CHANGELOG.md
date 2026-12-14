@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.2
+- 新增 Config/dns-override.mobile.yaml：手机专用 fake-ip 覆写（不含 dns.listen）。
+  修复手机粘贴桌面 TUN 版报"当前平台 DNS 由系统 TUN/PacketFlow 管理，不支持额外 DNS 监听"
+- StepByStep/Mobile/README 区分桌面 TUN 与手机文件；排错表新增该报错条目
+
 ## 2.1.1
 - 修复策略组环：服务组成员不再含主组（主组并入服务组会成环，内核拒绝）
 - 修复组名与节点名重名自指环：重名自动加 ·组 后缀，且幂等复用

@@ -16,7 +16,8 @@
 4. **复制代码的地方**：打开仓库对应文件页 → 右上角复制按钮（或 Raw 后全选复制）。
    国内若 Raw 打不开，就用文件页的复制按钮；或克隆仓库后本地打开。
    - DNS 覆写（模式 A / 系统代理）：`Config/dns-override.system-proxy.yaml`
-   - DNS 覆写（模式 B / TUN / 手机）：`Config/dns-override.tun-fakeip.yaml`
+   - DNS 覆写（模式 B / 桌面 TUN）：`Config/dns-override.tun-fakeip.yaml`
+   - DNS 覆写（**手机 Android / iOS**）：`Config/dns-override.mobile.yaml`（不含 listen，手机平台禁止额外 DNS 监听）
    - 分流脚本：`Script/nodexScript.js`（精简版 `nodexScriptLite.js`）
 
 ## 1. Windows · 模式 A：系统代理（推荐，不开 TUN）
@@ -87,8 +88,10 @@ ipconfig /flushdns
 
 1. 安装 Nodex Android 版（官网/发布页 APK；允许"安装未知来源"按系统提示走）。
 2. 打开 App → 订阅页 → 粘贴订阅链接导入（或扫码）。
-3. 订阅卡片 ⋯ → **自定义覆写** → 粘贴 `Config/dns-override.tun-fakeip.yaml` → 校验 → 保存。
-   （手机连接即 VPN 接管，**用 fake-ip 版**，不要改系统 DNS——安卓也不让改。）
+3. 订阅卡片 ⋯ → **自定义覆写** → 粘贴 `Config/dns-override.mobile.yaml` → 校验 → 保存。
+   （手机连接即 VPN 接管，**用手机专用 fake-ip 版**；不要改系统 DNS——安卓也不让改。
+   ⚠️ 误粘桌面 TUN 版会报"当前平台 DNS 由系统 TUN/PacketFlow 管理，不支持额外 DNS 监听"：
+   删掉其中 `listen: 127.0.0.1:1053` 一行，或改粘手机版即可。）
 4. 规则 → 脚本覆写 → 新增脚本 → 粘贴 `Script/nodexScript.js` → 校验 → 保存 → 打开开关。
 5. 回首页点 **连接** → 系统弹"允许 VPN 连接"→ **允许/确定**。
 6. 把 Nodex 加入 **电池优化白名单 / 自启白名单**（设置→应用→Nodex→电池→不限制；各家 ROM 名称略有差异），防止后台被杀导致瞬间漏接管。
@@ -99,7 +102,7 @@ ipconfig /flushdns
 
 1. 按官网指引安装 Nodex iOS 版（TestFlight 或 App Store，以官方发布为准）。
 2. 订阅页导入订阅链接。
-3. 订阅 ⋯ → 自定义覆写 → 粘贴 `Config/dns-override.tun-fakeip.yaml` → 校验 → 保存。
+3. 订阅 ⋯ → 自定义覆写 → 粘贴 `Config/dns-override.mobile.yaml` → 校验 → 保存。
 4. 脚本覆写 → 新增 → 粘贴 `Script/nodexScript.js` → 校验 → 保存 → 启用。
 5. 首页连接 → 系统弹"添加 VPN 配置"→ 允许（输入锁屏密码/Face ID）。
    若提示描述文件：设置 → 通用 → **VPN 与设备管理** → 信任对应描述文件。
@@ -139,6 +142,7 @@ ipconfig /flushdns
 | 同上 | 浏览器"安全 DNS"自定义到国内 DoH | 浏览器设置里关掉或改为自动 |
 | 保存脚本报 loop | 旧版脚本/自行改出环 | 用仓库最新脚本；服务组成员不要含主组 |
 | 保存报组名冲突类错误 | 节点名与组名重名 | 最新脚本已自动加 ·组 后缀 |
+| 手机报"不支持额外 DNS 监听" | 粘了桌面 TUN 版（含 listen） | 改粘 dns-override.mobile.yaml，或删掉 listen 一行 |
 | 国内网站变慢 | 误开 Microsoft/Apple 等服务组 | 关掉对应开关 |
 | ChatGPT 报地区错误 | 节点 IP 被限制（与配置无关） | 主组换港/新/日节点 |
 | 端口冲突/别的代理抢代理 | 多客户端共存 | 改 Nodex 混合端口（设置→常规），退出另一家系统代理 |
