@@ -13,6 +13,7 @@ const TEST_URL = 'https://www.gstatic.com/generate_204';
 
 const DEFAULTS = {
   blockAds: true,            // 广告拦截
+  defaultGroup: true,        // 生成顶层「默认代理」选择组（地区/倍率/其他/测速组为其成员），服务组默认指向它
   regionGroups: true,        // 按节点名生成地区自动选择组
   regionSelect: false,       // 额外生成地区手动选择组
   rateGroups: true,          // 低倍率 / 高倍率组
@@ -155,6 +156,7 @@ function main(config, options) {
   const groupNames = new Set(groups.map(g => g && g.name));
   const proxyNames = new Set(names);
 
+  const nodeBacked = groups.filter(g => g && (g.type === 'url-test' || g.type === 'fallback' || g.type === 'load-balance')).map(g => g.name);
   const rateOf = new Map(names.map(n => [n, parseRate(n)]));
   const usable = names.filter(n => !(opt('excludeHighRate') && rateOf.get(n) > 1) && !(opt('excludeLowRate') && rateOf.get(n) < 1));
 
@@ -189,9 +191,24 @@ function main(config, options) {
     if (low.length) rateNames.push(addGroup(urlTest('低倍率', low)));
     if (high.length) rateNames.push(addGroup(urlTest('高倍率', high)));
   }
+  let homeName = null;
   if (opt('homeBroadband') && !LITE) {
     const home = usable.filter(n => /家宽|住宅|原生|Residential|Native/i.test(n));
-    if (home.length) addGroup(urlTest('家宽', home));
+    if (home.length) homeName = addGroup(urlTest('家宽', home));
+  }
+
+  let otherName = null;
+  if (opt('defaultGroup')) {
+    const others = usable.filter(n => !detectRegion(n));
+    if (others.length) otherName = addGroup({ name: '其他节点', type: 'select', proxies: others });
+  }
+  let defaultName = null;
+  if (opt('defaultGroup')) {
+    const dm = [...regionLabels, ...rateNames];
+    if (homeName) dm.push(homeName);
+    if (otherName) dm.push(otherName);
+    dm.push(...nodeBacked);
+    if (dm.length) defaultName = addGroup({ name: '默认代理', type: 'select', proxies: [...new Set(dm)] });
   }
 
   const catalog = LITE ? SERVICES.filter(s => LITE_KEYS.includes(s.key)) : SERVICES;
@@ -200,8 +217,7 @@ function main(config, options) {
   for (const s of catalog) {
     if (!opt(s.key)) continue;
     // 成员不含主组：主组会并入服务组（enhanceMainGroup），含主组会成环被内核拒绝
-    const nodeBacked = groups.filter(g => g && (g.type === 'url-test' || g.type === 'fallback' || g.type === 'load-balance')).map(g => g.name);
-    let members = opt('addAllNodes') ? usable.slice() : [...regionLabels, ...rateNames, ...nodeBacked];
+    let members = opt('addAllNodes') ? usable.slice() : [...(defaultName ? [defaultName] : []), ...regionLabels, ...rateNames, ...nodeBacked];
     if (!members.length) members = usable.slice();
     const fn = addGroup({ name: s.name, type: 'select', proxies: [...new Set(members)] });
     serviceNames.push(fn); svcFinal[s.key] = fn;
@@ -215,6 +231,7 @@ function main(config, options) {
     return g;
   });
   outGroups = outGroups.concat(generated);
+  if (defaultName) outGroups = [outGroups.find(g => g.name === defaultName), ...outGroups.filter(g => g.name !== defaultName)];
 
   const prepend = [];
   if (opt('blockAds')) prepend.push('GEOSITE,category-ads-all,REJECT');
@@ -224,9 +241,10 @@ function main(config, options) {
     if (!opt(s.key)) continue;
     for (const tpl of s.rules) prepend.push(tpl.split('{G}').join(svcFinal[s.key]));
   }
+  const matchTarget = defaultName || target;
   const tail = opt('minimalMode')
-    ? ['GEOSITE,cn,DIRECT', 'GEOIP,CN,DIRECT', 'MATCH,' + target]
-    : baseRules;
+    ? ['GEOSITE,cn,DIRECT', 'GEOIP,CN,DIRECT', 'MATCH,' + matchTarget]
+    : baseRules.map(r => (defaultName && typeof r === 'string' && r.startsWith('MATCH,')) ? 'MATCH,' + defaultName : r);
   const seen = new Set();
   const outRules = [];
   for (const r of prepend.concat(tail)) {
