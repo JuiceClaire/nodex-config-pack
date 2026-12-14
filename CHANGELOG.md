@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.3
+- README 内嵌完整手把手教程（原安装/验证/回滚节并入教程，避免重复）；Docs/StepByStep.md 保留为独立副本
+
 ## 2.1.2
 - 新增 Config/dns-override.mobile.yaml：手机专用 fake-ip 覆写（不含 dns.listen）。
   修复手机粘贴桌面 TUN 版报"当前平台 DNS 由系统 TUN/PacketFlow 管理，不支持额外 DNS 监听"
