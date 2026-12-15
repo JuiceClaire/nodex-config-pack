@@ -11,7 +11,7 @@
 
 ## 特色功能
 - 🛡️ **无 DNS 泄露**：系统代理模式 = 系统 DNS 指向内核 + redir-host + DNS 分流闭环；TUN/VPN 模式 = fake-ip + dns-hijack
-- 🎯 **默认代理组**：仿 MyClash 的顶层「默认代理」选择组（地区/倍率/其他/测速组为成员），服务组默认指向它
+- 🎯 **默认代理组**：仿 MyClash 的顶层「#默认代理」选择组（# 前缀使 Nodex 按名排序时置顶）（地区/倍率/其他/测速组为成员），服务组默认指向它
 - 🧩 **服务分流组开关化**：AI / YouTube / Google / Telegram / Netflix / Disney+ / Spotify / TikTok / Twitter / GitHub / Steam / FCM 等 23 组按需启用
 - 🌏 **地区节点自动分组**：港/日/新/台/韩/美 按节点名识别生成 url-test 组（澳大利亚防误判）
 - 🪙 **倍率 / 家宽组**：低倍率、高倍率、家宽（住宅/原生）自动归类
@@ -156,7 +156,7 @@ ipconfig /flushdns
   `blockAds=false` 关广告拦截；`minimalMode=true` 极简国内外分流；`blockQuic=true` 屏蔽代理 QUIC；
   `Microsoft=true`/`Apple=true` 让微软/苹果服务走代理（默认关，避免误伤更新下载）；其余见 README 开关表。
 - **订阅更新**：直接更新，覆写与脚本自动继续生效。
-- **默认代理组**：顶层「默认代理」选择组（成员=地区组+倍率组+家宽+其他节点+订阅测速/故障转移组），
+- **默认代理组**：顶层「#默认代理」选择组（# 前缀使 Nodex 按名排序时置顶）（成员=地区组+倍率组+家宽+其他节点+订阅测速/故障转移组），
   各服务组默认指向它，兜底 MATCH 也指向它；开关 `defaultGroup`（默认开，关则回退旧结构）。
 - **看出口**：首页左上 IP/地区；或浏览器搜"IP"。
 - **改完脚本若主组固定节点漂移**：回节点页重新点选一次你想固定的节点（成员列表变化会重置选择）。
@@ -204,7 +204,7 @@ ipconfig /flushdns
 | 开关 | 默认 | 作用 |
 | --- | --- | --- |
 | blockAds | true | 广告拦截 |
-| defaultGroup | true | 顶层「默认代理」选择组；服务组与 MATCH 兜底指向它 |
+| defaultGroup | true | 顶层「#默认代理」选择组（# 前缀使 Nodex 按名排序时置顶）；服务组与 MATCH 兜底指向它 |
 | regionGroups / regionSelect | true / false | 地区自动组 / 地区手动组 |
 | rateGroups / homeBroadband | true / true（Lite 后者 false） | 倍率组 / 家宽组 |
 | enhanceMainGroup | true | 生成组并入主选择组 |

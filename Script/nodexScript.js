@@ -208,7 +208,8 @@ function main(config, options) {
     if (homeName) dm.push(homeName);
     if (otherName) dm.push(otherName);
     dm.push(...nodeBacked);
-    if (dm.length) defaultName = addGroup({ name: '默认代理', type: 'select', proxies: [...new Set(dm)] });
+    // Nodex 界面按组名排序（localeCompare），'#' 排在字母/汉字前 → 保证置顶显示
+    if (dm.length) defaultName = addGroup({ name: '#默认代理', type: 'select', proxies: [...new Set(dm)] });
   }
 
   const catalog = LITE ? SERVICES.filter(s => LITE_KEYS.includes(s.key)) : SERVICES;

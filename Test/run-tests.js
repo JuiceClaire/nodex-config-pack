@@ -47,7 +47,7 @@ ok(mainG.proxies.includes('AI') && mainG.proxies.includes('🇭🇰 香港'), 'm
 ok(c.rules[0] === 'GEOSITE,category-ads-all,REJECT', 'ads first');
 ok(c.rules.includes('DOMAIN-SUFFIX,openai.com,AI'), 'service rule targets group');
 ok(c.rules.includes('IP-CIDR,149.154.160.0/20,Telegram,no-resolve'), 'telegram IP rule shape');
-ok(c.rules[c.rules.length - 1] === 'MATCH,默认代理', 'subscription tail preserved (MATCH retargeted)');
+ok(c.rules[c.rules.length - 1] === 'MATCH,#默认代理', 'subscription tail preserved (MATCH retargeted)');
 ok(c.rules.includes('DOMAIN-SUFFIX,steamcontent.com,DIRECT'), 'cn download direct prefix');
 // 2 幂等
 const c2 = full(JSON.parse(JSON.stringify(c)), {});
@@ -59,7 +59,7 @@ ok(!c3.rules.includes('GEOSITE,category-ads-all,REJECT'), 'blockAds off');
 ok(!c3['proxy-groups'].some(g => g.name === '🇭🇰 香港'), 'regionGroups off');
 ok(!c3['proxy-groups'].some(g => g.name === 'AI'), 'AI off');
 ok(c3.rules.includes('AND,((NETWORK,udp),(DST-PORT,443),(NOT,((GEOIP,CN,no-resolve)))),REJECT'), 'quic block rule');
-ok(c3.rules[c3.rules.length - 1] === 'MATCH,默认代理' && c3.rules.includes('GEOSITE,cn,DIRECT') && !c3.rules.includes('DOMAIN-SUFFIX,example.com,DIRECT'), 'minimalMode tail');
+ok(c3.rules[c3.rules.length - 1] === 'MATCH,#默认代理' && c3.rules.includes('GEOSITE,cn,DIRECT') && !c3.rules.includes('DOMAIN-SUFFIX,example.com,DIRECT'), 'minimalMode tail');
 // 4 空节点 / 无 select
 let c4 = full({ 'proxy-groups': [{ name: 'X', type: 'select', proxies: [] }], proxies: [], rules: ['MATCH,X'] }, {});
 ok(c4.rules.length === 1 && c4['proxy-groups'].length === 1, 'empty proxies unchanged');
@@ -114,14 +114,14 @@ assertAcyclic(r10, 'no cycle with name collisions');
 
 
 // 11 默认代理组结构
-ok(c['proxy-groups'][0].name === '默认代理', 'default group first');
+ok(c['proxy-groups'][0].name === '#默认代理', 'default group first');
 const dg = c['proxy-groups'][0];
 ok(!dg.proxies.includes('Flybit'), 'default group excludes main select (no cycle)');
 ok(dg.proxies.includes('🇭🇰 香港') && dg.proxies.includes('低倍率') && dg.proxies.includes('其他节点') && dg.proxies.includes('自动选择'), 'default group members');
-ok(c['proxy-groups'].find(g => g.name === 'AI').proxies[0] === '默认代理', 'service defaults to default group');
-ok(c.rules[c.rules.length - 1] === 'MATCH,默认代理', 'MATCH rewritten to default group');
+ok(c['proxy-groups'].find(g => g.name === 'AI').proxies[0] === '#默认代理', 'service defaults to default group');
+ok(c.rules[c.rules.length - 1] === 'MATCH,#默认代理', 'MATCH rewritten to default group');
 let c11 = full(baseConfig(), { defaultGroup: false });
-ok(!c11['proxy-groups'].some(g => g.name === '默认代理'), 'defaultGroup off removes group');
+ok(!c11['proxy-groups'].some(g => g.name === '#默认代理'), 'defaultGroup off removes group');
 ok(c11.rules[c11.rules.length - 1] === 'MATCH,Flybit', 'defaultGroup off keeps MATCH');
 assertAcyclic(c11, 'no cycle with defaultGroup off');
 
