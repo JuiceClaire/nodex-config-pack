@@ -31,3 +31,6 @@
 ## 与 MyClash 契约差异
 MyClash：`main(config)` 重建整份配置（含 proxies/dns/hosts），选项为脚本顶部常量或 Bettbox GUI。
 Nodex：沙箱仅三件套回写 + 布尔 options。**两者脚本不可互换**；DNS 段思路可互通。
+
+## MyClash 风格适配脚本
+[`Script/nodexScriptMyClash.js`](../Script/nodexScriptMyClash.js) 是单独的全量适配版本：保留默认版脚本不变，按 Nodex 契约重建策略组、规则集和 rules；默认引用 bett-rules 的 MRS 文件，可通过 `geodataMode` 选项切换到内置 GEOSITE/GEOIP。该版本不写 proxies、DNS、hosts 或 TUN；节点改名、hosts 私有 DNS 改写、链式代理和自定义节点依然受 Nodex 沙箱限制。请勿在同一订阅同时启用两个脚本。

@@ -1,5 +1,5 @@
 # ============================================================
-# Nodex 静态配置覆写（全量版）· 系统代理模式 DNS 闭环
+# Nodex 静态配置覆写（全量版）· 系统代理模式 DNS 配置
 # 用法：订阅 → 更多操作 → 自定义覆写，整份粘贴（深合并：数组整体替换）。
 # 与脚本版效果接近，但静态配置无法动态识别节点：
 #   - 地区/倍率/家宽组用 include-all + filter 正则近似匹配节点名
@@ -8,9 +8,9 @@
 # ============================================================
 dns:
   enable: true
-  listen: "[::]:53"
+  listen: 127.0.0.1:53
   use-hosts: true
-  ipv6: false
+  ipv6: false # 不返回 AAAA；不控制 Windows 的 IPv6 DNS 传输
   enhanced-mode: redir-host
   respect-rules: true
   prefer-h3: false

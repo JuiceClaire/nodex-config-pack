@@ -1,10 +1,10 @@
 {
   "name": "nodex-config-pack",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "Nodex (mihomo) 分流增强与 DNS 防泄露配置包：脚本/静态配置双版本，含测试与文档",
   "license": "MIT",
   "scripts": {
-    "test": "node Test/run-tests.js",
+    "test": "node Test/run-tests.js && node Test/myclash-style.js",
     "validate:yaml": "python Test/validate_yaml.py"
   }
 }

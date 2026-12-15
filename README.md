@@ -2,7 +2,7 @@
 
 基于 [Mihomo](https://github.com/MetaCubeX/mihomo) 内核的 **Nodex 原生覆写脚本与配置**：
 国内直连 / 国外代理精准分流、AI 与流媒体强制代理、广告拦截、地区/倍率/家宽自动分组、
-**系统代理或 TUN/VPN 下 DNS 零泄露到运营商**。订阅更新后依然生效。
+DNS 保护分两种模式：**TUN/VPN 模式可只在 Nodex 内配置**；系统代理模式需要把 Windows DNS 指向 Nodex，且保护范围较窄。订阅更新后依然生效。
 
 > 适用客户端：**Nodex（Windows / Android / iOS）**。其他 mihomo 系客户端（Clash Verge、FlClash、Mihomo Party、Bettbox 等）
 > 请参考 [MyClash](https://github.com/AIsouler/MyClash)（契约不同，脚本不可互换）；本包 `dns:` 段思路可移植。
@@ -10,7 +10,7 @@
 > 🟢 **第一次用？直接往下读「手把手安装与使用教程」**（Windows 双模式 / Android / iOS / 验证 / 排错，全程约 10 分钟；独立副本见 [Docs/StepByStep.md](Docs/StepByStep.md)）。
 
 ## 特色功能
-- 🛡️ **无 DNS 泄露**：系统代理模式 = 系统 DNS 指向内核 + redir-host + DNS 分流闭环；TUN/VPN 模式 = fake-ip + dns-hijack
+- 🛡️ **DNS 防护**：首选 Nodex TUN/VPN + fake-ip + DNS 劫持；Windows 桌面还需确认 TUN 的 `strict-route` 实际生效。系统代理版需额外设置 Windows DNS，不能覆盖不走系统 DNS 的应用
 - 🎯 **默认代理组**：仿 MyClash 的顶层「#默认代理」选择组（# 前缀使 Nodex 按名排序时置顶）（地区/倍率/其他/测速组为成员），服务组默认指向它
 - 🧩 **服务分流组开关化**：AI / YouTube / Google / Telegram / Netflix / Disney+ / Spotify / TikTok / Twitter / GitHub / Steam / FCM 等 23 组按需启用
 - 🌏 **地区节点自动分组**：港/日/新/台/韩/美 按节点名识别生成 url-test 组（澳大利亚防误判）
@@ -18,11 +18,12 @@
 - 🧹 **主组增强 / 极简分流 / 屏蔽代理 QUIC / 广告拦截** 等布尔开关
 - 🪶 **零占位符**：不写死策略组名与机场信息，任何订阅开箱即用
 - 📱 **移动端同包适用**（VPN 接管，无需改系统 DNS）
-- ✅ **自动化测试**：44 项契约断言 + YAML 校验
+- ✅ **自动化测试**：旧版 44 项 + MyClash 风格 26 项断言 + YAML 校验
 
 ## 目录结构
 ```
 Script/   nodexScript.js（全量） nodexScriptLite.js（精简）
+          nodexScriptMyClash.js（MyClash 风格全量，独立可选）
 Config/   nodexConfig.yaml / nodexConfigLite.yaml（静态覆写）
           dns-override.system-proxy.yaml（桌面系统代理）
           dns-override.tun-fakeip.yaml（桌面 TUN） / dns-override.mobile.yaml（手机，无 listen）
@@ -38,10 +39,30 @@ set-system-dns.ps1   可选：系统 DNS 指向内核（含兜底/回滚）
 - **精简版**：12 个核心服务组、无韩国/家宽，配置更简洁
 两者引擎相同，仅目录与默认值差异。
 
+### MyClash 风格全量脚本（独立方案）
+
+如果你更喜欢 MyClash 的「规则集 + 默认代理枢纽 + 服务分流组 + 漏网之鱼」结构，可单独导入
+[`Script/nodexScriptMyClash.js`](Script/nodexScriptMyClash.js)。它会整体重建订阅的策略组、规则集和规则，旧版
+`nodexScript.js` / `nodexScriptLite.js` 保留原样；同一份订阅不要同时启用两个脚本。
+
+这份脚本默认启用 MyClash 风格的全量服务规则集，并从 bett-rules 下载 `.mrs` 文件。若客户端或网络无法下载，
+可在脚本选项中打开 `geodataMode`，改用 mihomo 内置 GEOSITE/GEOIP 规则；少数服务专用 IP 规则没有可靠的
+内置别名，回退模式会省略这些 IP 规则，由域名规则和 CN IP 兜底继续分流。
+
+导入时，在 Nodex 的「规则 → 脚本覆写」新增脚本，粘贴此文件完整内容，点「校验」再「保存」。首次使用先不要
+改选项：默认已开地区自动组、倍率/家宽分类和 22 个服务规则组，韩国组默认关闭；`#默认代理` 是所有流量的主要
+选择入口。想切换规则数据回退时，在脚本选项里新增布尔项 `geodataMode=true`。更多可调开关见脚本顶部 `DEFAULTS`，
+在 Nodex 设置中新增相同名称的布尔项即可覆盖默认值。
+
+它仅改写 `proxy-groups`、`rule-providers`、`rules`，不会改动代理节点、DNS、hosts、系统网络或 TUN。部署前请先
+备份订阅配置，并按 [Docs/NodexContract.md](Docs/NodexContract.md) 了解 Nodex 沙箱边界。规则集方案改编自
+[AIsouler/MyClash](https://github.com/AIsouler/MyClash)，规则数据来自
+[appshubcc/bett-rules](https://github.com/appshubcc/bett-rules)；致谢和许可见 [NOTICE.md](NOTICE.md)。
+
 ## 手把手安装与使用教程
 
 > 面向第一次接触代理配置的用户。全程约 10 分钟。按顺序做，不要跳步。
-> 桌面推荐 **模式 A（系统代理，不开 TUN）**；想接管所有程序用 **模式 B（TUN）**；手机直接看第 3/4 节。
+> 不想改 Windows DNS：桌面选 **模式 B（TUN）**，手机用 VPN 模式。模式 A（系统代理）只适合接受额外 Windows DNS 设置的用户。
 
 ### 0. 准备（3 分钟）
 
@@ -55,12 +76,14 @@ set-system-dns.ps1   可选：系统 DNS 指向内核（含兜底/回滚）
    两者都**独立于订阅保存**，订阅更新后继续生效。
 4. **复制代码的地方**：打开仓库对应文件页 → 右上角复制按钮（或 Raw 后全选复制）。
    国内若 Raw 打不开，就用文件页的复制按钮；或克隆仓库后本地打开。
-   - DNS 覆写（模式 A / 系统代理）：`Config/dns-override.system-proxy.yaml`
-   - DNS 覆写（模式 B / 桌面 TUN）：`Config/dns-override.tun-fakeip.yaml`
+   - DNS 覆写（模式 A / 系统代理，需设置 Windows DNS）：`Config/dns-override.system-proxy.yaml`
+   - DNS 覆写（模式 B / 桌面 TUN，无需手动改 Windows DNS）：`Config/dns-override.tun-fakeip.yaml`
    - DNS 覆写（**手机 Android / iOS**）：`Config/dns-override.mobile.yaml`（不含 listen，手机平台禁止额外 DNS 监听）
    - 分流脚本：`Script/nodexScript.js`（精简版 `nodexScriptLite.js`）
 
-### 1. Windows · 模式 A：系统代理（推荐，不开 TUN）
+### 1. Windows · 模式 A：系统代理（不开 TUN，需 Windows DNS 设置）
+
+系统代理只代理应用的 HTTP/SOCKS 流量，不会自动接管系统 DNS。若不改 Windows DNS，请跳到**模式 B**；不开 TUN、又不把系统 DNS 指向本机 Nodex，无法保证浏览器预解析和其他本地 DNS 查询都经过 Nodex。
 
 #### 1.1 导入订阅
 1. 打开 Nodex → 左侧 **「订阅」**。
@@ -82,13 +105,13 @@ set-system-dns.ps1   可选：系统 DNS 指向内核（含兜底/回滚）
 5. 回到脚本列表，把该脚本右侧的 **开关打开**（变蓝）。
    > 保存时若报 "loop is detected"：说明你粘的是旧版脚本，请用仓库最新 v2.1.1+ 文件。
 
-#### 1.4 把系统 DNS 指向 Nodex（关键一步，别漏）
-原理：浏览器会"自己偷偷解析域名"，系统代理管不到；把系统 DNS 指到 Nodex 自己（127.0.0.1），这些查询就也进内核了。附带的公共 DNS 是兜底：**Nodex 关了也不会断网**。
+#### 1.4 把系统 DNS 指向 Nodex（系统代理模式必需）
+此步骤会改 Windows IPv4 DNS。若你不想改 Windows 设置，请不要走模式 A，改用模式 B。公共 DNS 兜底提升 Nodex 关闭时的可用性，但 DNS 查询可能绕过 Nodex；严格隐私模式不要配置直连公共 DNS 作为备用。
 
 **方法一：设置界面（无需命令行）**
 - Win11：设置 → 网络和 Internet → **WLAN**（有线则"以太网"）→ 点已连接的网络名 → 找到 **「DNS 服务器分配」** → **「编辑」** → 选 **「手动」** → 打开 **IPv4** 开关 →
   首选 DNS 填 `127.0.0.1`，备用 DNS 填 `223.5.5.5` → **「保存」**。
-  （IPv6 开关**保持关闭**即可，本包已处理 IPv6 回落。）
+  不要为了本教程更改 Windows IPv6 设置；如果系统或其他网卡仍配置 IPv6 DNS，系统代理模式不能保证这些查询都经过 Nodex。
 - Win10：设置 → 网络和 Internet → 状态 → **更改适配器选项** → 右键你的网卡 → 属性 → 双击 **Internet 协议版本 4 (TCP/IPv4)** → 选"使用下面的 DNS 服务器地址" → 首选 `127.0.0.1`、备用 `223.5.5.5` → 确定。
 
 **方法二： PowerShell（管理员）**
@@ -114,15 +137,14 @@ ipconfig /flushdns
 4. 体感：百度/B站秒开（直连）；Google/YouTube/ChatGPT 能开（走代理）。
 全过 = 安装完成。🎉
 
-### 2. Windows · 模式 B：TUN 虚拟网卡（接管所有程序）
+### 2. Windows · 模式 B：TUN 虚拟网卡（推荐：无需手动改 Windows DNS）
 
-适合：有不走系统代理的软件（游戏/命令行工具等）也要接管。
+适合：不想手动改 Windows DNS，并希望由 Nodex 接管普通应用流量和 DNS。TUN 首次启用可能需要管理员确认。
 1. 第 1.1–1.3 步相同，但 **1.2 改粘 `Config/dns-override.tun-fakeip.yaml`**。
-2. **不需要** 1.4 改系统 DNS（TUN 的 dns-hijack 会接管全部 DNS 包）。
+2. **不需要** 1.4 改系统 DNS；保持 Windows IPv4/IPv6 DNS 原样。Windows 下要拦截发往其他网卡的 DNS（53 端口），Mihomo TUN 必须启用 `strict-route` 与 DNS 劫持。先在 Nodex 的 TUN 设置/有效配置中确认这两项确实生效；若 Nodex 没有提供或启用这些设置，仅打开「虚拟网卡」不能保证无 DNS 泄露。
 3. 首页打开 **「虚拟网卡」** 开关 → 弹 UAC 管理员确认 → 点 **「是」**。
-4. 验证同 1.6，另加：`nslookup google.com` 应返回 `198.18.x.x`（fake-ip 假地址，正常且正是防泄露机制）。
-5. 注意：TUN 模式下若物理网卡 DNS 仍是运营商，Windows"智能多宿主名称解析"可能并行漏查询——
-   对策见 Docs/DNSProcessingFlow.md（把物理网卡 DNS 也指 127.0.0.1，或开严格路由）。
+4. 打开 DNS 泄露检测页，确认 DNS 服务器列表没有你的运营商 DNS；重复测试几次，并测试国内外网站。`nslookup` 显示的服务器地址或 fake-ip 只能辅助排错，不能单独证明没有泄露。
+5. 若检测仍出现运营商 DNS，确认 Nodex 的 TUN DNS 劫持与 `strict-route` 已生效，再检查其他活动网卡及应用自定义 DoH。若 Nodex 无法启用这些内核设置，或实测仍泄露，仅靠 Nodex 当前设置就无法满足“只改 Nodex 且无泄露”。
 
 ### 3. Android 手把手
 
@@ -165,12 +187,12 @@ ipconfig /flushdns
 
 1. 脚本覆写列表：关闭开关或删除脚本。
 2. 自定义覆写：清空内容保存。
-3. 系统 DNS 还原：设置里改回"自动(DHCP)"，或管理员 PowerShell：
+3. 只有此前走模式 A 并手动改过 Windows IPv4 DNS 时，才还原该项：设置里改回"自动(DHCP)"，或管理员 PowerShell：
    ```powershell
    Set-DnsClientServerAddress -InterfaceAlias WLAN -AddressFamily IPv4 -ResetServerAddresses
    ipconfig /flushdns
    ```
-   （或 `set-system-dns.ps1 -Rollback`。）
+   （或 `set-system-dns.ps1 -Rollback`。默认只重置 IPv4；需显式加 `-IncludeIPv6 -Rollback` 才重置 IPv6。回滚会重置为 DHCP，不会恢复此前自定义的静态地址。）
 4. TUN：首页关"虚拟网卡"。手机：断开 VPN 即可。
 完成后即回到订阅原始状态。
 
@@ -180,7 +202,7 @@ ipconfig /flushdns
 | --- | --- | --- |
 | 检测页仍有国内 DNS | 浏览器缓存/没重启 | 完全退出浏览器重开 + flushdns |
 | 同上 | 系统 DNS 没改成功 | 设置里确认首选=127.0.0.1；nslookup 看 Server |
-| 同上（TUN 模式） | SMHNR 并行多网卡查询 | 物理网卡 DNS 也指 127.0.0.1 或开严格路由 |
+| 同上（TUN 模式） | 多网卡解析可能绕过 TUN | 先在 Nodex 开严格路由；若仍泄露，仅 Nodex 设置可能不足 |
 | 同上 | 浏览器"安全 DNS"自定义到国内 DoH | 浏览器设置里关掉或改为自动 |
 | 保存脚本报 loop | 旧版脚本/自行改出环 | 用仓库最新脚本；服务组成员不要含主组 |
 | 保存报组名冲突类错误 | 节点名与组名重名 | 最新脚本已自动加 ·组 后缀 |
@@ -194,7 +216,7 @@ ipconfig /flushdns
 
 ### 8. 名词一句话
 
-- **fake-ip**：给代理域名发假 IP，真实解析交给节点，本机零真实查询（TUN/VPN 用）。
+- **fake-ip**：内核向应用返回假 IP；DNS 请求由内核处理，上游查询按 DNS 规则发送。它不代表查询一定交给代理节点解析（TUN/VPN 用）。
 - **redir-host**：返回真实 IP 但记住 IP→域名映射（系统代理用，兼顾不走代理的软件）。
 - **DoH**：加密的 DNS（https://…/dns-query），防窃听防污染。
 - **TUN/VPN**：虚拟网卡接管全部流量与 DNS。
@@ -228,11 +250,11 @@ YAML 无法动态识别节点：地区/倍率/家宽用 `include-all + filter` �
 - 系统代理模式管不到不走代理或硬编码外部 DNS 的程序；全接管请 TUN/VPN
 - WebRTC/STUN 的 IP 暴露非 DNS 问题，按需浏览器关闭
 - 节点改名/全局过滤/自定义节点/链式/私有 DNS 自动化受 Nodex 沙箱限制不可行（[Docs/NodexContract.md](Docs/NodexContract.md)）
-- Windows SMHNR 并行多网卡 DNS 查询：见 [Docs/DNSProcessingFlow.md](Docs/DNSProcessingFlow.md) 对策
+- Windows 多网卡 DNS 查询：见 [Docs/DNSProcessingFlow.md](Docs/DNSProcessingFlow.md)；TUN 必须确认 Nodex 已启用 DNS 劫持和 `strict-route`，否则不承诺仅 Nodex 配置即可无泄露
 
 ## 与 MyClash 的关系
 同类互补项目（MIT，1.4k★）：强项为机场私有 DNS/hosts 处理、节点规范化、Bettbox GUI；契约为整份配置重建，
-**不适用 Nodex**。本包为 Nodex 原生契约 + 系统代理 DNS 闭环（MyClash 未覆盖）。对照表见 Docs/NodexContract.md。
+**不适用 Nodex**。本包为 Nodex 原生契约；无 Windows DNS 改动的桌面方案使用 TUN/VPN，系统代理 DNS 模式仍需单独设置。对照表见 Docs/NodexContract.md。
 本包吸收其 SMHNR/严格路由经验与部分服务目录思路，致谢。
 
 ## 致谢与许可

@@ -1,8 +1,8 @@
 # FAQ
 
 **Q1 检测页还有红字？**
-按序排查：① 浏览器完全重启（内置 DNS 缓存）；② `ipconfig /flushdns`；③ 系统 DNS 是否确为 127.0.0.1（设置里看）；
-④ TUN 模式下物理网卡是否仍留运营商 DNS（SMHNR，见 Docs/DNSProcessingFlow.md）；⑤ 是否开了浏览器"安全 DNS"自定义 DoH 到国内提供商。
+按序排查：① 浏览器完全重启（内置 DNS 缓存）；② TUN 是否在 Nodex 内实际启用 strict-route 和 DNS 劫持；③ Windows 是否有其他活动网卡或浏览器自定义 DoH；
+④ 系统代理模式下 Windows DNS 是否指向 127.0.0.1；⑤ 解析上游是否可用。详见 Docs/DNSProcessingFlow.md。
 
 **Q2 国内网站变慢/走代理？**
 服务组默认 Microsoft/Apple 关闭以免误伤更新/下载；若你手动开启，注意其前置国内直连规则只覆盖下载/更新域名。
@@ -24,10 +24,10 @@
 系统代理模式管不到不走代理/硬编码 DNS 的程序；开 TUN（桌面）或直接用移动 VPN 模式。
 
 **Q8 如何回滚全部？**
-清空自定义覆写、关闭/删除脚本、`set-system-dns.ps1 -Rollback`、关 TUN。即回到订阅原状。
+清空自定义覆写、关闭/删除脚本、关 TUN。若另行运行过 DNS 辅助脚本，`set-system-dns.ps1 -Rollback` 默认只重置 IPv4；加 `-IncludeIPv6` 才会重置 IPv6。
 
 **Q9 倍率识别不准？**
 parseRate 支持 `*0.2`/`x3`/`×1.5`/`倍率:2` 等写法；机场命名特殊时改 parseRate 正则。
 
 **Q10 开源后别人机场不同能用吗？**
-能：零占位符设计（respect-rules 自动跟随规则集；脚本自动识别主 select 组）。仅系统 DNS 指向一步需每台机器做一次（模式 A）。
+能：零占位符设计（respect-rules 自动跟随规则集；脚本自动识别主 select 组）。不改 Windows DNS 时，桌面需使用 Nodex TUN 模式；系统代理模式需要额外配置系统 DNS。

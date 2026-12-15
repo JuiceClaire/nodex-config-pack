@@ -6,11 +6,12 @@
 .DESCRIPTION
   需要管理员权限：请右键"以管理员身份运行 PowerShell"后执行本脚本。
   默认只改 IPv4；-IncludeIPv6 才会改 IPv6（::1 + 2400:3200::1）。
-  -Rollback 恢复为 DHCP 自动获取。
+  -Rollback 将 IPv4 DNS 重置为 DHCP；仅同时指定 -IncludeIPv6 才重置 IPv6。
 .EXAMPLE
   .\set-system-dns.ps1                 # 设置 IPv4: 127.0.0.1 + 223.5.5.5 + 119.29.29.29
   .\set-system-dns.ps1 -IncludeIPv6    # 同时设置 IPv6: ::1 + 2400:3200::1
-  .\set-system-dns.ps1 -Rollback       # 恢复 DHCP
+  .\set-system-dns.ps1 -Rollback       # 仅将 IPv4 DNS 重置为 DHCP
+  .\set-system-dns.ps1 -Rollback -IncludeIPv6 # 将 IPv4 与 IPv6 DNS 重置为 DHCP
 #>
 param(
   [string]$InterfaceAlias = 'WLAN',
@@ -21,8 +22,12 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 if (-not $isAdmin) { Write-Error '需要管理员权限：请以管理员身份打开 PowerShell 再运行本脚本。'; exit 1 }
 if ($Rollback) {
   Set-DnsClientServerAddress -InterfaceAlias $InterfaceAlias -AddressFamily IPv4 -ResetServerAddresses
-  Set-DnsClientServerAddress -InterfaceAlias $InterfaceAlias -AddressFamily IPv6 -ResetServerAddresses
-  Write-Host '已恢复为 DHCP 自动获取 DNS。' -ForegroundColor Green
+  if ($IncludeIPv6) {
+    Set-DnsClientServerAddress -InterfaceAlias $InterfaceAlias -AddressFamily IPv6 -ResetServerAddresses
+    Write-Host '已恢复 IPv4 和 IPv6 DNS 为 DHCP 自动获取。' -ForegroundColor Green
+  } else {
+    Write-Host '已恢复 IPv4 DNS 为 DHCP 自动获取；IPv6 DNS 保持不变。' -ForegroundColor Green
+  }
   exit 0
 }
 Write-Host "即将把 [$InterfaceAlias] 的 DNS 设为：IPv4 = 127.0.0.1, 223.5.5.5, 119.29.29.29" -ForegroundColor Yellow
