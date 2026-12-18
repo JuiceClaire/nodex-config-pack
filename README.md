@@ -1,5 +1,9 @@
 # Nodex Config Pack · 分流增强 & DNS 防泄露配置包
 
+> 🎬 **操作演示视频（YouTube）**：[《Nodex 规则分流和防DNS泄露 操作教程合集 Windows+安卓》](https://youtu.be/zyNd6iO16BI)
+> 视频完整演示了在 Windows 与 Android 平台上为 Nodex 配置规则分流与 DNS 防泄露的实际操作过程，
+> 可与下文「手把手安装与使用教程」对照观看，跟着视频一步步上手。
+
 基于 [Mihomo](https://github.com/MetaCubeX/mihomo) 内核的 **Nodex 原生覆写脚本与配置**：
 国内直连 / 国外代理精准分流、AI 与流媒体强制代理、广告拦截、地区/倍率/家宽自动分组、
 DNS 保护分两种模式：**TUN/VPN 模式可只在 Nodex 内配置**；系统代理模式需要把 Windows DNS 指向 Nodex，且保护范围较窄。订阅更新后依然生效。
